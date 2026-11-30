@@ -1,0 +1,11 @@
+version: "2"
+sql:
+  - engine: "postgresql"
+    queries: "./internal/adapters/postgresql/migration"
+    schema: "./internal/adapters/postgresql/sqlc/queries.sql"
+    gen:
+      go:
+        package: "tutorial"
+        out: "./internal/adapters/postgresql/sqlc"
+        emit_json_tags: true
+        emit_interface: true
