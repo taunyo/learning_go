@@ -14,7 +14,7 @@ SELECT id, name, price_in_cents, quantity, created_at FROM products WHERE id = $
 `
 
 func (q *Queries) FindProductById(ctx context.Context, id int64) (Product, error) {
-	row := q.db.QueryRowContext(ctx, findProductById, id)
+	row := q.db.QueryRow(ctx, findProductById, id)
 	var i Product
 	err := row.Scan(
 		&i.ID,
@@ -26,12 +26,12 @@ func (q *Queries) FindProductById(ctx context.Context, id int64) (Product, error
 	return i, err
 }
 
-const getProducts = `-- name: GetProducts :many
+const listProducts = `-- name: ListProducts :many
 SELECT id, name, price_in_cents, quantity, created_at FROM products
 `
 
-func (q *Queries) GetProducts(ctx context.Context) ([]Product, error) {
-	rows, err := q.db.QueryContext(ctx, getProducts)
+func (q *Queries) ListProducts(ctx context.Context) ([]Product, error) {
+	rows, err := q.db.Query(ctx, listProducts)
 	if err != nil {
 		return nil, err
 	}
@@ -49,9 +49,6 @@ func (q *Queries) GetProducts(ctx context.Context) ([]Product, error) {
 			return nil, err
 		}
 		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

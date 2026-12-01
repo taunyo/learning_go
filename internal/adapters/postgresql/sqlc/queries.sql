@@ -1,4 +1,4 @@
--- name: GetProducts :many
+-- name: ListProducts :many
 SELECT * FROM products;
 
 -- name: FindProductById :one
