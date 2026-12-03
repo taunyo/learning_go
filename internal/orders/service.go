@@ -52,13 +52,21 @@ func (s *svc) PlaceOrder(ctx context.Context, tempOrder CreateOrderParams) (repo
 	}
 
 	for _, item := range tempOrder.Items {
-		products, err := qtx.FindProductById(ctx, item.ProductId)
+		products, err := qtx.FindProductByIDForUpdate(ctx, item.ProductId)
 		if err != nil {
 			return repo.Order{}, ErrProductNotFound
 		}
 
 		if products.Quantity < item.Quantity {
 			return repo.Order{}, ErrProductNoStock
+		}
+
+		// update stock in the database
+		newQuantity := products.Quantity - item.Quantity
+		newParams := repo.UpdateProductQuantityParams{Quantity: newQuantity, ID: item.ProductId}
+		err = qtx.UpdateProductQuantity(ctx, newParams)
+		if err != nil {
+			return repo.Order{}, err
 		}
 
 		// create order item
