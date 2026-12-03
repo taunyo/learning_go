@@ -14,11 +14,12 @@ import (
 
 var (
 	productsTestService products.Service
+	ctx                 context.Context
 )
 
 func TestMain(m *testing.M) {
 
-	ctx := context.Background()
+	ctx = context.Background()
 
 	// database
 	dsn := env.GetString("GOOSE_DBSTRING", "")
@@ -32,4 +33,23 @@ func TestMain(m *testing.M) {
 
 	code := m.Run()
 	os.Exit(code)
+}
+
+func TestGetProducts(t *testing.T) {
+	test_data := map[string]struct {
+		result any
+	}{
+		"should PASS return the products in the database": {
+			result: 4,
+		},
+	}
+
+	for name, tc := range test_data {
+		t.Run(name, func(t *testing.T) {
+			value, _ := productsTestService.ListProducts(ctx)
+			if len(value) != tc.result {
+				t.Errorf("test fail expected %v got %v instead", tc.result, value)
+			}
+		})
+	}
 }
