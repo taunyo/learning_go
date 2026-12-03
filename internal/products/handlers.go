@@ -30,7 +30,7 @@ func (h *handler) ListProducts(w http.ResponseWriter, r *http.Request) {
 
 func (h *handler) FindProductById(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	id_int, erreur := strconv.ParseInt(id, 6, 12)
+	id_int, erreur := strconv.ParseInt(id, 10, 16)
 
 	if erreur != nil {
 		log.Println("error: id is empty or is not a number")

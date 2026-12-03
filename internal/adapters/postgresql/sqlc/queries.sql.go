@@ -52,6 +52,26 @@ func (q *Queries) CreateOrderItem(ctx context.Context, arg CreateOrderItemParams
 	return i, err
 }
 
+const findProductByIDForUpdate = `-- name: FindProductByIDForUpdate :one
+SELECT id, name, price_in_cents, quantity, created_at
+FROM products
+WHERE id = $1
+FOR UPDATE
+`
+
+func (q *Queries) FindProductByIDForUpdate(ctx context.Context, id int64) (Product, error) {
+	row := q.db.QueryRow(ctx, findProductByIDForUpdate, id)
+	var i Product
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.PriceInCents,
+		&i.Quantity,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const findProductById = `-- name: FindProductById :one
 SELECT id, name, price_in_cents, quantity, created_at FROM products WHERE id = $1
 `
@@ -97,4 +117,20 @@ func (q *Queries) ListProducts(ctx context.Context) ([]Product, error) {
 		return nil, err
 	}
 	return items, nil
+}
+
+const updateProductQuantity = `-- name: UpdateProductQuantity :exec
+UPDATE products
+SET quantity = $1
+WHERE id = $2
+`
+
+type UpdateProductQuantityParams struct {
+	Quantity int32 `json:"quantity"`
+	ID       int64 `json:"id"`
+}
+
+func (q *Queries) UpdateProductQuantity(ctx context.Context, arg UpdateProductQuantityParams) error {
+	_, err := q.db.Exec(ctx, updateProductQuantity, arg.Quantity, arg.ID)
+	return err
 }
