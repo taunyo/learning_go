@@ -52,6 +52,26 @@ func (q *Queries) CreateOrderItem(ctx context.Context, arg CreateOrderItemParams
 	return i, err
 }
 
+const findProductByIDForUpdate = `-- name: FindProductByIDForUpdate :one
+SELECT id, name, price_in_cents, quantity, created_at
+FROM products
+WHERE id = $1
+FOR UPDATE
+`
+
+func (q *Queries) FindProductByIDForUpdate(ctx context.Context, id int64) (Product, error) {
+	row := q.db.QueryRow(ctx, findProductByIDForUpdate, id)
+	var i Product
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.PriceInCents,
+		&i.Quantity,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const findProductById = `-- name: FindProductById :one
 SELECT id, name, price_in_cents, quantity, created_at FROM products WHERE id = $1
 `
