@@ -14,7 +14,7 @@ type Querier interface {
 	FindProductByIDForUpdate(ctx context.Context, id int64) (Product, error)
 	FindProductById(ctx context.Context, id int64) (Product, error)
 	ListProducts(ctx context.Context) ([]Product, error)
-	UpdateProductQuantity(ctx context.Context, arg UpdateProductQuantityParams) (Product, error)
+	UpdateProductQuantity(ctx context.Context, arg UpdateProductQuantityParams) error
 }
 
 var _ Querier = (*Queries)(nil)

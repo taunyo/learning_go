@@ -119,10 +119,10 @@ func (q *Queries) ListProducts(ctx context.Context) ([]Product, error) {
 	return items, nil
 }
 
-const updateProductQuantity = `-- name: UpdateProductQuantity :one
+const updateProductQuantity = `-- name: UpdateProductQuantity :exec
 UPDATE products
 SET quantity = $1
-WHERE id = $2 RETURNING id, name, price_in_cents, quantity, created_at
+WHERE id = $2
 `
 
 type UpdateProductQuantityParams struct {
@@ -130,15 +130,7 @@ type UpdateProductQuantityParams struct {
 	ID       int64 `json:"id"`
 }
 
-func (q *Queries) UpdateProductQuantity(ctx context.Context, arg UpdateProductQuantityParams) (Product, error) {
-	row := q.db.QueryRow(ctx, updateProductQuantity, arg.Quantity, arg.ID)
-	var i Product
-	err := row.Scan(
-		&i.ID,
-		&i.Name,
-		&i.PriceInCents,
-		&i.Quantity,
-		&i.CreatedAt,
-	)
-	return i, err
+func (q *Queries) UpdateProductQuantity(ctx context.Context, arg UpdateProductQuantityParams) error {
+	_, err := q.db.Exec(ctx, updateProductQuantity, arg.Quantity, arg.ID)
+	return err
 }

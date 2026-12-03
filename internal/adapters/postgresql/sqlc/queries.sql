@@ -19,7 +19,7 @@ FROM products
 WHERE id = $1
 FOR UPDATE;
 
--- name: UpdateProductQuantity :one
+-- name: UpdateProductQuantity :exec
 UPDATE products
 SET quantity = $1
-WHERE id = $2 RETURNING *; 
+WHERE id = $2; 
